@@ -9,11 +9,13 @@ import CitiesList from '../../components/cities-list/cities-list';
 import { useSelector, useDispatch } from 'react-redux';
 import { changeCity } from '../../store/action';
 import SortingOptions from '../../components/sorting-options/sorting-options';
+import Spinner from '../../components/spinner/spinner';
 
 function MainPage(): JSX.Element {
   const dispatch = useDispatch();
   const city = useSelector((state: State) => state.city);
   const allOffers = useSelector((state: State) => state.offers);
+  const isOffersDataLoading = useSelector((state: State) => state.isOffersDataLoading);
 
   const [currentSorting, setCurrentSorting] = useState('Popular');
 
@@ -93,20 +95,27 @@ function MainPage(): JSX.Element {
           <div className="cities__places-container container">
             <section className="cities__places places">
               <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{filteredOffers.length} places to stay in {city}</b>
 
-              <SortingOptions
-                currentSorting={currentSorting}
-                onSortingChange={setCurrentSorting}
-              />
+              {isOffersDataLoading ? (
+                <Spinner />
+              ) : (
+                <>
+                  <b className="places__found">{filteredOffers.length} places to stay in {city}</b>
 
-              <OffersList
-                offers={sortedOffers}
-                onCardMouseEnter={handleCardMouseEnter}
-                onCardMouseLeave={handleCardMouseLeave}
-              />
+                  <SortingOptions
+                    currentSorting={currentSorting}
+                    onSortingChange={setCurrentSorting}
+                  />
 
+                  <OffersList
+                    offers={sortedOffers}
+                    onCardMouseEnter={handleCardMouseEnter}
+                    onCardMouseLeave={handleCardMouseLeave}
+                  />
+                </>
+              )}
             </section>
+
             <div className="cities__right-section">
               <Map
                 offers={sortedOffers}

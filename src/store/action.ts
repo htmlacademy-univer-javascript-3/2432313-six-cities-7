@@ -1,10 +1,22 @@
 import { Offer } from '../types';
-import { offers as mockOffers } from '../mocks/offers';
+import { AppDispatch, RootState } from './index';
+import { ThunkExtraArgument } from '../types';
 
 export enum ActionType {
   ChangeCity = 'changeCity',
   LoadOffers = 'loadOffers',
+  SetOffersDataLoadingStatus = 'setOffersDataLoadingStatus',
 }
+
+export type SetOffersDataLoadingStatusAction = {
+  type: ActionType.SetOffersDataLoadingStatus;
+  payload: boolean;
+};
+
+export const setOffersDataLoadingStatus = (status: boolean): SetOffersDataLoadingStatusAction => ({
+  type: ActionType.SetOffersDataLoadingStatus,
+  payload: status,
+});
 
 export type ChangeCityAction = {
   type: ActionType.ChangeCity;
@@ -16,14 +28,30 @@ export type LoadOffersAction = {
   payload: Offer[];
 };
 
-export type Action = ChangeCityAction | LoadOffersAction;
+export type Action = ChangeCityAction | LoadOffersAction | SetOffersDataLoadingStatusAction;
 
 export const changeCity = (city: string): ChangeCityAction => ({
   type: ActionType.ChangeCity,
   payload: city,
 });
 
-export const loadOffers = (): LoadOffersAction => ({
+export const loadOffers = (offers: Offer[]): LoadOffersAction => ({
   type: ActionType.LoadOffers,
-  payload: mockOffers,
+  payload: offers,
 });
+
+export const fetchOffersAction = () => async (
+  dispatch: AppDispatch,
+  _getState: () => RootState,
+  { api }: ThunkExtraArgument
+) => {
+  dispatch(setOffersDataLoadingStatus(true));
+  try {
+    const { data } = await api.get<Offer[]>('/offers');
+    dispatch(loadOffers(data));
+  } catch (error) {
+    void error;
+  } finally {
+    dispatch(setOffersDataLoadingStatus(false));
+  }
+};

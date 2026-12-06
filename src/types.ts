@@ -1,3 +1,6 @@
+import { State } from './store/reducer';
+import { api } from './api';
+
 export type Location = {
   latitude: number;
   longitude: number;
@@ -57,4 +60,13 @@ export type Review = {
 export type NewReview = {
   comment: string;
   rating: number;
+};
+
+export type ThunkExtraArgument = {
+  api: typeof api;
+};
+
+export type ThunkConfig = {
+  state: State;
+  extra: ThunkExtraArgument;
 };
