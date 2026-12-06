@@ -1,12 +1,18 @@
-import { Offer } from '../types';
 import { AppDispatch, RootState } from './index';
 import { ThunkExtraArgument } from '../types';
+import { Offer, AuthInfo, LoginData } from '../types';
 
 export enum ActionType {
   ChangeCity = 'changeCity',
   LoadOffers = 'loadOffers',
   SetOffersDataLoadingStatus = 'setOffersDataLoadingStatus',
+  SetAuthorizationStatus = 'setAuthorizationStatus',
 }
+
+export type SetAuthorizationStatusAction = {
+  type: ActionType.SetAuthorizationStatus;
+  payload: boolean;
+};
 
 export type SetOffersDataLoadingStatusAction = {
   type: ActionType.SetOffersDataLoadingStatus;
@@ -28,7 +34,11 @@ export type LoadOffersAction = {
   payload: Offer[];
 };
 
-export type Action = ChangeCityAction | LoadOffersAction | SetOffersDataLoadingStatusAction;
+export type Action =
+  | ChangeCityAction
+  | LoadOffersAction
+  | SetOffersDataLoadingStatusAction
+  | SetAuthorizationStatusAction;
 
 export const changeCity = (city: string): ChangeCityAction => ({
   type: ActionType.ChangeCity,
@@ -53,5 +63,35 @@ export const fetchOffersAction = () => async (
     void error;
   } finally {
     dispatch(setOffersDataLoadingStatus(false));
+  }
+};
+
+export const setAuthorizationStatus = (status: boolean): SetAuthorizationStatusAction => ({
+  type: ActionType.SetAuthorizationStatus,
+  payload: status,
+});
+
+export const loginAction = (loginData: LoginData) => async (
+  dispatch: AppDispatch,
+  _getState: () => RootState,
+  { api }: ThunkExtraArgument
+) => {
+  try {
+    const { data } = await api.post<AuthInfo>('/login', loginData);
+
+    localStorage.setItem('six-cities-token', data.token);
+    dispatch(setAuthorizationStatus(true));
+
+  } catch (error) {
+    void error;
+    dispatch(setAuthorizationStatus(false));
+  }
+};
+
+export const checkAuthAction = () => (dispatch: AppDispatch) => {
+  const token = localStorage.getItem('six-cities-token');
+
+  if (token) {
+    dispatch(setAuthorizationStatus(true));
   }
 };
