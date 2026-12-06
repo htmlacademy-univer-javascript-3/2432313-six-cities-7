@@ -7,8 +7,6 @@ import NotFoundPage from './pages/not-found/not-found-page';
 import PrivateRoute from './components/private-route/private-route';
 import { AppRoute } from './routes';
 
-const AUTHORIZATION_STATUS = true;
-
 export default function App(): JSX.Element {
   return (
     <BrowserRouter>
@@ -18,7 +16,9 @@ export default function App(): JSX.Element {
         <Route
           path={AppRoute.Favorites}
           element={
-            <PrivateRoute authorizationStatus={AUTHORIZATION_STATUS}><FavoritesPage offers={[]}/></PrivateRoute>
+            <PrivateRoute>
+              <FavoritesPage />
+            </PrivateRoute>
           }
         />
         <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage />} />

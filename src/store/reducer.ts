@@ -5,12 +5,14 @@ export type State = {
   city: string;
   offers: Offer[];
   isOffersDataLoading: boolean;
+  authorizationStatus: boolean;
 };
 
 export const initialState: State = {
   city: 'Paris',
   offers: [],
   isOffersDataLoading: false,
+  authorizationStatus: false,
 };
 
 export const reducer = (state: State = initialState, action: Action): State => {
@@ -21,6 +23,8 @@ export const reducer = (state: State = initialState, action: Action): State => {
       return { ...state, offers: action.payload };
     case ActionType.SetOffersDataLoadingStatus:
       return { ...state, isOffersDataLoading: action.payload };
+    case ActionType.SetAuthorizationStatus:
+      return { ...state, authorizationStatus: action.payload };
     default:
       return state;
   }
