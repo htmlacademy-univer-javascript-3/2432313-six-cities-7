@@ -1,8 +1,16 @@
-import React, { useState, ChangeEvent } from 'react';
+import React, { useState, ChangeEvent, FormEvent } from 'react';
+import { useDispatch } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { AppDispatch } from '../../store';
+import { submitReviewAction } from '../../store/action';
 
 export default function ReviewForm(): JSX.Element {
+  const { id } = useParams();
+  const dispatch = useDispatch<AppDispatch>();
+
   const [rating, setRating] = useState<number>(0);
   const [review, setReview] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
     setRating(Number(evt.target.value));
@@ -12,8 +20,33 @@ export default function ReviewForm(): JSX.Element {
     setReview(evt.target.value);
   };
 
+  const isValid = rating > 0 && review.length >= 50 && review.length <= 300;
+
+  const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
+
+    if (!id || !isValid) {
+      return;
+    }
+    setIsSubmitting(true);
+    const isSuccess = await dispatch(submitReviewAction(id, { comment: review, rating }));
+    setIsSubmitting(false);
+
+    if (isSuccess) {
+      setRating(0);
+      setReview('');
+    }
+  };
+
   return (
-    <form className="reviews__form form" action="#" method="post">
+    <form
+      className="reviews__form form"
+      action="#"
+      method="post"
+      onSubmit={(evt) => {
+        void handleSubmit(evt);
+      }}
+    >
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
 
       <div className="reviews__rating-form form__rating">
@@ -27,6 +60,7 @@ export default function ReviewForm(): JSX.Element {
               type="radio"
               checked={rating === star}
               onChange={handleRatingChange}
+              disabled={isSubmitting}
             />
             <label htmlFor={`${star}-stars`} className="reviews__rating-label form__rating-label" title="perfect">
               <svg className="form__star-image" width="37" height="33">
@@ -44,6 +78,7 @@ export default function ReviewForm(): JSX.Element {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={review}
         onChange={handleReviewChange}
+        disabled={isSubmitting}
       >
       </textarea>
 
@@ -51,7 +86,7 @@ export default function ReviewForm(): JSX.Element {
         <p className="reviews__help">
           To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
         </p>
-        <button className="reviews__submit form__submit button" type="submit" disabled>Submit</button>
+        <button className="reviews__submit form__submit button" type="submit" disabled={!isValid || isSubmitting}>Submit</button>
       </div>
     </form>
   );

@@ -1,4 +1,4 @@
-import { Offer } from '../types';
+import { Offer, Review } from '../types';
 import { Action, ActionType } from './action';
 
 export type State = {
@@ -6,6 +6,11 @@ export type State = {
   offers: Offer[];
   isOffersDataLoading: boolean;
   authorizationStatus: boolean;
+
+  offer: Offer | null;
+  nearbyOffers: Offer[];
+  reviews: Review[];
+  isOfferDataLoading: boolean;
 };
 
 export const initialState: State = {
@@ -13,6 +18,10 @@ export const initialState: State = {
   offers: [],
   isOffersDataLoading: false,
   authorizationStatus: false,
+  offer: null,
+  nearbyOffers: [],
+  reviews: [],
+  isOfferDataLoading: false,
 };
 
 export const reducer = (state: State = initialState, action: Action): State => {
@@ -25,6 +34,14 @@ export const reducer = (state: State = initialState, action: Action): State => {
       return { ...state, isOffersDataLoading: action.payload };
     case ActionType.SetAuthorizationStatus:
       return { ...state, authorizationStatus: action.payload };
+    case ActionType.LoadOffer:
+      return { ...state, offer: action.payload };
+    case ActionType.LoadNearbyOffers:
+      return { ...state, nearbyOffers: action.payload };
+    case ActionType.LoadReviews:
+      return { ...state, reviews: action.payload };
+    case ActionType.SetOfferDataLoadingStatus:
+      return { ...state, isOfferDataLoading: action.payload };
     default:
       return state;
   }
