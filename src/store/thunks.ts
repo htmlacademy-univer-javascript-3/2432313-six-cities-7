@@ -81,3 +81,50 @@ export const checkAuthAction = () => (dispatch: AppDispatch) => {
     dispatch(setAuthorizationStatus(true));
   }
 };
+
+export const toggleFavoriteAction = (offerId: string, isFavorite: boolean) => async (
+  dispatch: AppDispatch,
+  getState: () => RootState,
+  { api }: ThunkExtraArgument
+) => {
+  try {
+    if (isFavorite) {
+      await api.delete(`/favorite/${offerId}/1`);
+    } else {
+      await api.post(`/favorite/${offerId}/1`);
+    }
+
+    const offers = getState().offers.offers;
+    const updatedOffers = offers.map((offer) =>
+      offer.id === offerId ? { ...offer, isFavorite: !isFavorite } : offer
+    );
+
+    dispatch(loadOffers(updatedOffers));
+
+    const currentOffer = getState().offerData.offer;
+    if (currentOffer && currentOffer.id === offerId) {
+      dispatch(loadOffer({ ...currentOffer, isFavorite: !isFavorite }));
+    }
+
+  } catch (error) {
+    void error;
+  }
+};
+
+export const fetchFavoriteOffersAction = () => async (
+  dispatch: AppDispatch,
+  _getState: () => RootState,
+  { api }: ThunkExtraArgument
+) => {
+  dispatch(setOffersDataLoadingStatus(true));
+  try {
+    const { data } = await api.get<Offer[]>('/favorite');
+
+    dispatch(loadOffers(data));
+  } catch (error) {
+    void error;
+  } finally {
+    dispatch(setOffersDataLoadingStatus(false));
+  }
+};
+

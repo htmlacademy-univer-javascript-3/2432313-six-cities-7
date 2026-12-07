@@ -11,6 +11,7 @@ import SortingOptions from '../../components/sorting-options/sorting-options';
 import Spinner from '../../components/spinner/spinner';
 import { changeCity } from '../../store/slices/offers-slice';
 import { AppDispatch } from '../../store';
+import MainEmpty from '../../components/main-empty/main-empty';
 
 function MainPage(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
@@ -53,6 +54,8 @@ function MainPage(): JSX.Element {
     dispatch(changeCity(newCity));
   };
 
+  const favoriteCount = allOffers.filter((offer) => offer.isFavorite).length;
+
   return (
     <div className="page page--gray page--main">
       <header className="header">
@@ -72,7 +75,7 @@ function MainPage(): JSX.Element {
                         <div className="header__avatar-wrapper user__avatar-wrapper">
                         </div>
                         <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                        <span className="header__favorite-count">3</span>
+                        <span className="header__favorite-count">{favoriteCount}</span>
                       </Link>
                     </li>
                     <li className="header__nav-item">
@@ -96,47 +99,42 @@ function MainPage(): JSX.Element {
         </div>
       </header>
 
-      <main className="page__main page__main--index">
+      <main className={`page__main page__main--index ${sortedOffers.length === 0 ? 'page__main--index-empty' : ''}`}>
         <h1 className="visually-hidden">Cities</h1>
 
-        <CitiesList
-          currentCity={city}
-          onCityChange={handleCityChange}
-        />
+        <CitiesList currentCity={city} onCityChange={handleCityChange}/>
 
-        <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
+        {isOffersDataLoading && <Spinner />}
 
-              {isOffersDataLoading ? (
-                <Spinner />
-              ) : (
-                <>
-                  <b className="places__found">{filteredOffers.length} places to stay in {city}</b>
+        {!isOffersDataLoading && sortedOffers.length === 0 && (
+          <MainEmpty city={city} />
+        )}
 
-                  <SortingOptions
-                    currentSorting={currentSorting}
-                    onSortingChange={setCurrentSorting}
-                  />
+        {!isOffersDataLoading && sortedOffers.length > 0 && (
+          <div className="cities">
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">{filteredOffers.length} places to stay in {city}</b>
 
-                  <OffersList
-                    offers={sortedOffers}
-                    onCardMouseEnter={handleCardMouseEnter}
-                    onCardMouseLeave={handleCardMouseLeave}
-                  />
-                </>
-              )}
-            </section>
+                <SortingOptions
+                  currentSorting={currentSorting}
+                  onSortingChange={setCurrentSorting}
+                />
 
-            <div className="cities__right-section">
-              <Map
-                offers={sortedOffers}
-                activeOffer={activeOffer}
-              />
+                <OffersList
+                  offers={sortedOffers}
+                  onCardMouseEnter={handleCardMouseEnter}
+                  onCardMouseLeave={handleCardMouseLeave}
+                />
+              </section>
+
+              <div className="cities__right-section">
+                <Map offers={sortedOffers} activeOffer={activeOffer} />
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   );

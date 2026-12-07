@@ -1,6 +1,11 @@
 import { Offer } from '../../types';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { memo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch } from '../../store';
+import { State } from '../../store/root-reducer';
+import { toggleFavoriteAction } from '../../store/thunks';
+import { AppRoute } from '../../routes';
 
 type PlaceCardProps = {
   offer: Offer;
@@ -10,6 +15,18 @@ type PlaceCardProps = {
 };
 
 function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCardProps) {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
+
+  const handleFavoriteClick = () => {
+    if (!isAuthorized) {
+      navigate(AppRoute.Login); // Если гость - на страницу логина
+      return;
+    }
+    dispatch(toggleFavoriteAction(offer.id, offer.isFavorite));
+  };
+
   const {
     id,
     title,
@@ -50,7 +67,7 @@ function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCa
           </div>
           <button
             className={`place-card__bookmark-button button ${isFavorite ? 'place-card__bookmark-button--active' : ''}`}
-            type="button"
+            type="button" onClick={handleFavoriteClick}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>
