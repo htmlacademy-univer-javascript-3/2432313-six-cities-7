@@ -1,22 +1,23 @@
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../../routes';
-import { useState } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import OffersList from '../../components/offers-list/offers-list';
 import { Offer } from '../../types';
 import Map from '../../components/map/map';
-import { State } from '../../store/reducer';
+import { State } from '../../store/root-reducer';
 import CitiesList from '../../components/cities-list/cities-list';
 import { useSelector, useDispatch } from 'react-redux';
-import { changeCity } from '../../store/action';
 import SortingOptions from '../../components/sorting-options/sorting-options';
 import Spinner from '../../components/spinner/spinner';
+import { changeCity } from '../../store/slices/offers-slice';
+import { AppDispatch } from '../../store';
 
 function MainPage(): JSX.Element {
-  const dispatch = useDispatch();
-  const city = useSelector((state: State) => state.city);
-  const allOffers = useSelector((state: State) => state.offers);
-  const isOffersDataLoading = useSelector((state: State) => state.isOffersDataLoading);
-  const isAuthorized = useSelector((state: State) => state.authorizationStatus);
+  const dispatch = useDispatch<AppDispatch>();
+  const city = useSelector((state: State) => state.offers.city);
+  const allOffers = useSelector((state: State) => state.offers.offers);
+  const isOffersDataLoading = useSelector((state: State) => state.offers.isOffersDataLoading);
+  const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
 
   const [currentSorting, setCurrentSorting] = useState('Popular');
 
@@ -24,30 +25,29 @@ function MainPage(): JSX.Element {
     (offer) => offer.city.name === city
   );
 
-  const sortedOffers = [...filteredOffers].sort((a, b) => {
-    switch (currentSorting) {
-      case 'Price: low to high':
-        return a.price - b.price;
-      case 'Price: high to low':
-        return b.price - a.price;
-      case 'Top rated first':
-        return b.rating - a.rating;
-      case 'Popular':
-      default:
-        return 0;
-    }
-  });
+  const sortedOffers = useMemo(() => {
+    const filtered = allOffers.filter((offer) => offer.city.name === city);
+
+    return [...filtered].sort((a, b) => {
+      switch (currentSorting) {
+        case 'Price: low to high': return a.price - b.price;
+        case 'Price: high to low': return b.price - a.price;
+        case 'Top rated first': return b.rating - a.rating;
+        default: return 0;
+      }
+    });
+  }, [allOffers, city, currentSorting]);
 
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
   void activeOffer;
 
-  const handleCardMouseEnter = (offer: Offer) => {
+  const handleCardMouseEnter = useCallback((offer: Offer) => {
     setActiveOffer(offer);
-  };
+  }, []);
 
-  const handleCardMouseLeave = () => {
+  const handleCardMouseLeave = useCallback(() => {
     setActiveOffer(null);
-  };
+  }, []);
 
   const handleCityChange = (newCity: string) => {
     dispatch(changeCity(newCity));

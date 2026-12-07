@@ -1,4 +1,4 @@
-import { State } from './store/reducer';
+import { State } from './store/root-reducer';
 import { api } from './api';
 
 export type Location = {
