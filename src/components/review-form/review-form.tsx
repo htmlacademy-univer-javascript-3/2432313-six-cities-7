@@ -2,7 +2,7 @@ import React, { useState, ChangeEvent, FormEvent } from 'react';
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { AppDispatch } from '../../store';
-import { submitReviewAction } from '../../store/action';
+import { submitReviewAction } from '../../store/thunks';
 
 export default function ReviewForm(): JSX.Element {
   const { id } = useParams();

@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './app';
 import { Provider } from 'react-redux';
 import { store } from './store';
-import { fetchOffersAction, checkAuthAction } from './store/action';
+import { fetchOffersAction, checkAuthAction } from './store/thunks';
 
 store.dispatch(fetchOffersAction());
 store.dispatch(checkAuthAction());

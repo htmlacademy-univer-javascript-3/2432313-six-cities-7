@@ -2,15 +2,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AppRoute } from '../../routes';
 import { FormEvent, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { loginAction } from '../../store/action';
-import { State } from '../../store/reducer';
+import { State } from '../../store/root-reducer';
 import { AppDispatch } from '../../store';
+import { loginAction } from '../../store/thunks';
 
 function LoginPage(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
 
-  const isAuthorized = useSelector((state: State) => state.authorizationStatus);
+  const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

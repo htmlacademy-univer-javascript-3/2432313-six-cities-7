@@ -7,23 +7,23 @@ import { nearPlaces } from '../../mocks/near-places';
 import OffersList from '../../components/offers-list/offers-list';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { State } from '../../store/reducer';
+import { State } from '../../store/root-reducer';
 import { AppDispatch } from '../../store';
-import { fetchOfferDataAction } from '../../store/action';
 import Spinner from '../../components/spinner/spinner';
 import { useNavigate } from 'react-router-dom';
+import { fetchOfferDataAction } from '../../store/thunks';
 
 function OfferPage(): JSX.Element {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
 
-  const offer = useSelector((state: State) => state.offer);
-  const nearbyOffers = useSelector((state: State) => state.nearbyOffers);
-  const reviews = useSelector((state: State) => state.reviews);
-  const isOfferDataLoading = useSelector((state: State) => state.isOfferDataLoading);
+  const offer = useSelector((state: State) => state.offerData.offer);
+  const nearbyOffers = useSelector((state: State) => state.offerData.nearbyOffers);
+  const reviews = useSelector((state: State) => state.offerData.reviews);
+  const isOfferDataLoading = useSelector((state: State) => state.offerData.isOfferDataLoading);
 
-  const isAuthorized = useSelector((state: State) => state.authorizationStatus);
+  const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
 
   useEffect(() => {
     if (id) {

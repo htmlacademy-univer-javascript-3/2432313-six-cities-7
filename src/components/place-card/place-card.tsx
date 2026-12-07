@@ -1,5 +1,6 @@
 import { Offer } from '../../types';
 import { Link } from 'react-router-dom';
+import { memo } from 'react';
 
 type PlaceCardProps = {
   offer: Offer;
@@ -8,12 +9,7 @@ type PlaceCardProps = {
   onMouseLeave?: () => void;
 };
 
-export default function PlaceCard({
-  offer,
-  variant = 'cities',
-  onMouseEnter,
-  onMouseLeave
-}: PlaceCardProps): JSX.Element {
+function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCardProps) {
   const {
     id,
     title,
@@ -81,3 +77,6 @@ export default function PlaceCard({
     </article>
   );
 }
+
+const MemoizedPlaceCard = memo(PlaceCard);
+export default MemoizedPlaceCard;

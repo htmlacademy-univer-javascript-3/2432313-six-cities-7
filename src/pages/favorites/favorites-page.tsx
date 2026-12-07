@@ -3,13 +3,11 @@ import { Offer } from '../../types';
 import { AppRoute } from '../../routes';
 import PlaceCard from '../../components/place-card/place-card';
 import { useSelector } from 'react-redux';
-import { State } from '../../store/reducer';
+import { selectFavoriteOffers } from '../../store/selectors';
 
 function FavoritesPage(): JSX.Element {
 
-  const offers = useSelector((state: State) => state.offers);
-
-  const favoriteOffers = offers.filter((offer) => offer.isFavorite);
+  const favoriteOffers = useSelector(selectFavoriteOffers);
 
   const offersByCity = favoriteOffers.reduce<Record<string, Offer[]>>((acc, offer) => {
     const cityName = offer.city.name;
