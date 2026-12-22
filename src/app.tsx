@@ -1,29 +1,10 @@
-import MainPage from './pages/main/main-page';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import LoginPage from './pages/login/login-page';
-import FavoritesPage from './pages/favorites/favorites-page';
-import OfferPage from './pages/offer/offer-page';
-import NotFoundPage from './pages/not-found/not-found-page';
-import PrivateRoute from './components/private-route/private-route';
-import { AppRoute } from './routes';
+import { BrowserRouter } from 'react-router-dom';
+import AppRoutes from './app-routes';
 
 export default function App(): JSX.Element {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path={AppRoute.Main} element={<MainPage />} />
-        <Route path={AppRoute.Login} element={<LoginPage />} />
-        <Route
-          path={AppRoute.Favorites}
-          element={
-            <PrivateRoute>
-              <FavoritesPage />
-            </PrivateRoute>
-          }
-        />
-        <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   );
 }
