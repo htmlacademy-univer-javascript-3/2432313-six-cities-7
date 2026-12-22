@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import offersReducer, { changeCity, loadOffers, setOffersDataLoadingStatus } from './offers-slice';
-import userReducer, { setAuthorizationStatus } from './user-slice';
+import offersReducer, { changeCity, loadOffers, setError, setOffersDataLoadingStatus } from './offers-slice';
+import userReducer, { setAuthorizationStatus, setUserEmail } from './user-slice';
 import offerDataReducer, { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus } from './offer-data-slice';
 import { Offer, Review } from '../../types';
 
@@ -36,6 +36,7 @@ describe('offersSlice', () => {
     city: 'Paris',
     offers: [],
     isOffersDataLoading: false,
+    error: null,
   };
 
   it('должен вернуть начальное состояние при неизвестном экшене', () => {
@@ -58,11 +59,17 @@ describe('offersSlice', () => {
     const result = offersReducer(initialState, setOffersDataLoadingStatus(true));
     expect(result.isOffersDataLoading).toBe(true);
   });
+
+  it('должен установить ошибку', () => {
+    const result = offersReducer(initialState, setError('Ошибка'));
+    expect(result.error).toBe('Ошибка');
+  });
 });
 
 describe('userSlice', () => {
   const initialState = {
     authorizationStatus: false,
+    userEmail: null,
   };
 
   it('должен вернуть начальное состояние при неизвестном экшене', () => {
@@ -73,6 +80,11 @@ describe('userSlice', () => {
   it('должен изменить статус авторизации на true', () => {
     const result = userReducer(initialState, setAuthorizationStatus(true));
     expect(result.authorizationStatus).toBe(true);
+  });
+
+  it('должен установить userEmail', () => {
+    const result = userReducer(initialState, setUserEmail('test@test.ru'));
+    expect(result.userEmail).toBe('test@test.ru');
   });
 });
 

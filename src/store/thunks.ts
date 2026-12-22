@@ -1,8 +1,8 @@
 import { AppDispatch, RootState } from './index';
 import { ThunkExtraArgument } from '../types';
 import { LoginData, AuthInfo, Offer, Review } from '../types';
-import { loadOffers, setOffersDataLoadingStatus } from './slices/offers-slice';
-import { setAuthorizationStatus } from './slices/user-slice';
+import { loadOffers, setError, setOffersDataLoadingStatus } from './slices/offers-slice';
+import { setAuthorizationStatus, setUserEmail } from './slices/user-slice';
 import { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus } from './slices/offer-data-slice';
 
 export const fetchOffersAction = () => async (
@@ -11,11 +11,12 @@ export const fetchOffersAction = () => async (
   { api }: ThunkExtraArgument
 ) => {
   dispatch(setOffersDataLoadingStatus(true));
+  dispatch(setError(null));
   try {
     const { data } = await api.get<Offer[]>('/offers');
     dispatch(loadOffers(data));
   } catch (error) {
-    void error;
+    dispatch(setError('Сервер недоступен. Попробуйте позже.'));
   } finally {
     dispatch(setOffersDataLoadingStatus(false));
   }
@@ -26,12 +27,14 @@ export const loginAction = (loginData: LoginData) => async (
   _getState: () => RootState,
   { api }: ThunkExtraArgument
 ) => {
+  dispatch(setError(null));
   try {
     const { data } = await api.post<AuthInfo>('/login', loginData);
     localStorage.setItem('six-cities-token', data.token);
     dispatch(setAuthorizationStatus(true));
+    dispatch(setUserEmail(data.email));
   } catch (error) {
-    void error;
+    dispatch(setError('Неверный email или пароль.'));
     dispatch(setAuthorizationStatus(false));
   }
 };
@@ -42,6 +45,7 @@ export const fetchOfferDataAction = (offerId: string) => async (
   { api }: ThunkExtraArgument
 ) => {
   dispatch(setOfferDataLoadingStatus(true));
+  dispatch(setError(null));
   try {
     const [offerResponse, nearbyResponse, reviewsResponse] = await Promise.all([
       api.get<Offer>(`/offers/${offerId}`),
@@ -51,9 +55,13 @@ export const fetchOfferDataAction = (offerId: string) => async (
 
     dispatch(loadOffer(offerResponse.data));
     dispatch(loadNearbyOffers(nearbyResponse.data.slice(0, 3)));
-    dispatch(loadReviews(reviewsResponse.data));
+    const sortedReviews = [...reviewsResponse.data]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 10);
+
+    dispatch(loadReviews(sortedReviews));
   } catch (error) {
-    void error;
+    dispatch(setError('Не удалось загрузить данные предложения.'));
   } finally {
     dispatch(setOfferDataLoadingStatus(false));
   }
@@ -68,9 +76,10 @@ export const submitReviewAction = (offerId: string, reviewData: { comment: strin
     const { data } = await api.post<Review>(`/comments/${offerId}`, reviewData);
     const currentReviews = getState().offerData.reviews;
     dispatch(loadReviews([data, ...currentReviews]));
+    dispatch(setError(null));
     return true;
   } catch (error) {
-    void error;
+    dispatch(setError('Не удалось отправить отзыв. Попробуйте позже.'));
     return false;
   }
 };
@@ -87,6 +96,7 @@ export const toggleFavoriteAction = (offerId: string, isFavorite: boolean) => as
   getState: () => RootState,
   { api }: ThunkExtraArgument
 ) => {
+  dispatch(setError(null));
   try {
     if (isFavorite) {
       await api.delete(`/favorite/${offerId}/1`);
@@ -107,7 +117,7 @@ export const toggleFavoriteAction = (offerId: string, isFavorite: boolean) => as
     }
 
   } catch (error) {
-    void error;
+    dispatch(setError('Не удалось изменить избранное.'));
   }
 };
 
@@ -128,3 +138,8 @@ export const fetchFavoriteOffersAction = () => async (
   }
 };
 
+export const logoutAction = () => (dispatch: AppDispatch) => {
+  localStorage.removeItem('six-cities-token');
+  dispatch(setAuthorizationStatus(false));
+  dispatch(setUserEmail(null));
+};
