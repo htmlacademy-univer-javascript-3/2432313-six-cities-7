@@ -30,8 +30,8 @@ const createStore = (auth: boolean) =>
   configureStore({
     reducer: rootReducer,
     preloadedState: {
-      user: { authorizationStatus: auth },
-      offers: { city: 'Paris', offers: [], isOffersDataLoading: false },
+      user: { authorizationStatus: auth, userEmail: auth ? 'test@test.ru' : null },
+      offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: null },
       offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false },
     } as Partial<State>,
   });
