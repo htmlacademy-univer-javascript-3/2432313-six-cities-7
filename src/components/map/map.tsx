@@ -1,16 +1,16 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { Offer } from '../../types';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { CITY_LOCATIONS } from '../../city-locations';
 
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
 type IconDefaultWithGetUrl = typeof L.Icon.Default & {
-  prototype: {
-    _getIconUrl?: () => string;
-  };
+  prototype: { _getIconUrl?: () => string };
 };
 
 delete (L.Icon.Default as IconDefaultWithGetUrl).prototype._getIconUrl;
@@ -39,16 +39,24 @@ type MapProps = {
   mapClassName?: string;
 };
 
+function MapUpdater({ center, zoom }: { center: [number, number]; zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, zoom);
+  }, [center, zoom, map]);
+  return null;
+}
+
 export default function Map({ offers, activeOffer, mapClassName = 'cities__map' }: MapProps): JSX.Element {
-  const center: [number, number] = [52.37454, 4.897976];
-  const zoom = 13;
+  const cityName = offers[0]?.city.name ?? 'Amsterdam';
+  const cityLocation = CITY_LOCATIONS[cityName] ?? CITY_LOCATIONS.Amsterdam;
+
+  const center: [number, number] = [cityLocation.latitude, cityLocation.longitude];
+  const zoom = cityLocation.zoom;
 
   return (
-    <MapContainer
-      center={center}
-      zoom={zoom}
-      className={mapClassName}
-    >
+    <MapContainer center={center} zoom={zoom} className={mapClassName}>
+      <MapUpdater center={center} zoom={zoom} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

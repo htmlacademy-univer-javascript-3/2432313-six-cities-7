@@ -5,12 +5,14 @@ type OffersState = {
   city: string;
   offers: Offer[];
   isOffersDataLoading: boolean;
+  error: string | null;
 };
 
 const initialState: OffersState = {
   city: 'Paris',
   offers: [],
   isOffersDataLoading: false,
+  error: null,
 };
 
 const offersSlice = createSlice({
@@ -26,8 +28,11 @@ const offersSlice = createSlice({
     setOffersDataLoadingStatus: (state, action: PayloadAction<boolean>) => {
       state.isOffersDataLoading = action.payload;
     },
+    setError: (state, action: PayloadAction<string | null>) => {
+      state.error = action.payload;
+    },
   },
 });
 
-export const { changeCity, loadOffers, setOffersDataLoadingStatus } = offersSlice.actions;
+export const { changeCity, loadOffers, setOffersDataLoadingStatus, setError } = offersSlice.actions;
 export default offersSlice.reducer;

@@ -4,7 +4,7 @@ import { configureMockStore } from '@jedmao/redux-mock-store';
 import thunk from 'redux-thunk';
 import { AnyAction } from 'redux';
 import { api } from '../api';
-import { fetchOffersAction, fetchOfferDataAction, submitReviewAction } from './thunks';
+import { fetchOffersAction, fetchOfferDataAction, submitReviewAction, logoutAction } from './thunks';
 import { State } from './root-reducer';
 import { Offer, Review } from '../types';
 
@@ -58,9 +58,10 @@ describe('Async actions', () => {
 
     const actions = store.getActions();
     expect(actions[0].type).toBe('offers/setOffersDataLoadingStatus');
-    expect(actions[1].type).toBe('offers/loadOffers');
-    expect(actions[2].type).toBe('offers/setOffersDataLoadingStatus');
-    expect(actions[1].payload).toEqual([mockOffer]);
+    expect(actions[1].type).toBe('offers/setError');
+    expect(actions[2].type).toBe('offers/loadOffers');
+    expect(actions[3].type).toBe('offers/setOffersDataLoadingStatus');
+    expect(actions[2].payload).toEqual([mockOffer]);
   });
 
   it('должен загрузить данные для страницы оффера', async () => {
@@ -112,4 +113,23 @@ describe('Async actions', () => {
 
     expect(result).toBe(false);
   });
+
+  it('logoutAction должен очистить токен и сбросить статус', () => {
+    localStorage.setItem('six-cities-token', 'test');
+
+    const store = mockStore({
+      offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: null },
+      user: { authorizationStatus: true, userEmail: 'test@test.ru' },
+      offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false },
+    });
+
+    store.dispatch(logoutAction() as unknown as AnyAction);
+
+    expect(localStorage.getItem('six-cities-token')).toBeNull();
+
+    const actions = store.getActions();
+    expect(actions.some((a) => a.type === 'user/setAuthorizationStatus')).toBe(true);
+    expect(actions.some((a) => a.type === 'user/setUserEmail')).toBe(true);
+  });
+
 });
