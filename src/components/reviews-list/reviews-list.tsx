@@ -12,7 +12,7 @@ export default function ReviewsList({ reviews }: ReviewsListProps): JSX.Element 
         Reviews &middot; <span className="reviews__amount">{reviews.length}</span>
       </h2>
       <ul className="reviews__list">
-        {reviews.map((review) => (
+        {reviews.slice(0, 10).map((review) => (
           <Review key={review.id} review={review} />
         ))}
       </ul>

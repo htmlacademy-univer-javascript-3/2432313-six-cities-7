@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import offersReducer, { changeCity, loadOffers, setError, setOffersDataLoadingStatus } from './offers-slice';
-import userReducer, { setAuthorizationStatus, setUserEmail } from './user-slice';
-import offerDataReducer, { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus } from './offer-data-slice';
+import offersReducer, { changeCity, loadOffers, setOffersDataLoadingStatus, setError, updateOffer } from './offers-slice';
+import userReducer, { setAuthorizationStatus, setUserEmail, setAuthChecked } from './user-slice';
+import offerDataReducer, { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus, setOfferNotFound } from './offer-data-slice';
 import { Offer, Review } from '../../types';
 
 const mockOffer: Offer = {
@@ -60,9 +60,16 @@ describe('offersSlice', () => {
     expect(result.isOffersDataLoading).toBe(true);
   });
 
-  it('должен установить ошибку', () => {
+  it('должен установить ошибку при вызове setError', () => {
     const result = offersReducer(initialState, setError('Ошибка'));
     expect(result.error).toBe('Ошибка');
+  });
+
+  it('должен обновить оффер при вызове updateOffer', () => {
+    const stateWithOffer = { ...initialState, offers: [mockOffer] };
+    const updated = { ...mockOffer, isFavorite: true };
+    const result = offersReducer(stateWithOffer, updateOffer(updated));
+    expect(result.offers[0]).toEqual(updated);
   });
 });
 
@@ -70,6 +77,7 @@ describe('userSlice', () => {
   const initialState = {
     authorizationStatus: false,
     userEmail: null,
+    isAuthChecked: false,
   };
 
   it('должен вернуть начальное состояние при неизвестном экшене', () => {
@@ -86,6 +94,11 @@ describe('userSlice', () => {
     const result = userReducer(initialState, setUserEmail('test@test.ru'));
     expect(result.userEmail).toBe('test@test.ru');
   });
+
+  it('должен установить isAuthChecked', () => {
+    const result = userReducer(initialState, setAuthChecked(true));
+    expect(result.isAuthChecked).toBe(true);
+  });
 });
 
 describe('offerDataSlice', () => {
@@ -94,6 +107,7 @@ describe('offerDataSlice', () => {
     nearbyOffers: [],
     reviews: [],
     isOfferDataLoading: false,
+    isOfferNotFound: false,
   };
 
   it('должен вернуть начальное состояние при неизвестном экшене', () => {
@@ -119,5 +133,10 @@ describe('offerDataSlice', () => {
   it('должен изменить статус загрузки при вызове setOfferDataLoadingStatus', () => {
     const result = offerDataReducer(initialState, setOfferDataLoadingStatus(true));
     expect(result.isOfferDataLoading).toBe(true);
+  });
+
+  it('должен установить isOfferNotFound при вызове setOfferNotFound', () => {
+    const result = offerDataReducer(initialState, setOfferNotFound(true));
+    expect(result.isOfferNotFound).toBe(true);
   });
 });

@@ -6,6 +6,7 @@ type OfferDataState = {
   nearbyOffers: Offer[];
   reviews: Review[];
   isOfferDataLoading: boolean;
+  isOfferNotFound: boolean;
 };
 
 const initialState: OfferDataState = {
@@ -13,6 +14,7 @@ const initialState: OfferDataState = {
   nearbyOffers: [],
   reviews: [],
   isOfferDataLoading: false,
+  isOfferNotFound: false,
 };
 
 const offerDataSlice = createSlice({
@@ -31,8 +33,18 @@ const offerDataSlice = createSlice({
     setOfferDataLoadingStatus: (state, action: PayloadAction<boolean>) => {
       state.isOfferDataLoading = action.payload;
     },
+    setOfferNotFound: (state, action: PayloadAction<boolean>) => {
+      state.isOfferNotFound = action.payload;
+    },
   },
 });
 
-export const { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus } = offerDataSlice.actions;
+export const {
+  loadOffer,
+  loadNearbyOffers,
+  loadReviews,
+  setOfferDataLoadingStatus,
+  setOfferNotFound,
+} = offerDataSlice.actions;
+
 export default offerDataSlice.reducer;

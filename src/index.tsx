@@ -5,7 +5,13 @@ import { Provider } from 'react-redux';
 import { store } from './store';
 import { fetchOffersAction, checkAuthAction } from './store/thunks';
 
+const baseElement = document.querySelector('base');
+if (baseElement) {
+  baseElement.remove();
+}
+
 store.dispatch(fetchOffersAction());
+
 store.dispatch(checkAuthAction());
 
 const root = ReactDOM.createRoot(

@@ -33,6 +33,14 @@ function LoginPage(): JSX.Element {
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
+
+    const hasLetter = /[a-zA-Z]/.test(password);
+    const hasDigit = /\d/.test(password);
+
+    if (!hasLetter || !hasDigit) {
+      return;
+    }
+
     dispatch(loginAction({ email, password }));
   };
 

@@ -4,6 +4,14 @@ import { useParams } from 'react-router-dom';
 import { AppDispatch } from '../../store';
 import { submitReviewAction } from '../../store/thunks';
 
+const RATING_TITLES: Record<number, string> = {
+  5: 'perfect',
+  4: 'good',
+  3: 'not bad',
+  2: 'badly',
+  1: 'terribly',
+};
+
 export default function ReviewForm(): JSX.Element {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
@@ -28,8 +36,13 @@ export default function ReviewForm(): JSX.Element {
     if (!id || !isValid) {
       return;
     }
+
     setIsSubmitting(true);
-    const isSuccess = await dispatch(submitReviewAction(id, { comment: review, rating }));
+
+    const isSuccess = await dispatch(
+      submitReviewAction(id, { comment: review, rating })
+    );
+
     setIsSubmitting(false);
 
     if (isSuccess) {
@@ -62,7 +75,11 @@ export default function ReviewForm(): JSX.Element {
               onChange={handleRatingChange}
               disabled={isSubmitting}
             />
-            <label htmlFor={`${star}-stars`} className="reviews__rating-label form__rating-label" title="perfect">
+            <label
+              htmlFor={`${star}-stars`}
+              className="reviews__rating-label form__rating-label"
+              title={RATING_TITLES[star]}
+            >
               <svg className="form__star-image" width="37" height="33">
                 <use xlinkHref="#icon-star"></use>
               </svg>
@@ -86,7 +103,13 @@ export default function ReviewForm(): JSX.Element {
         <p className="reviews__help">
           To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
         </p>
-        <button className="reviews__submit form__submit button" type="submit" disabled={!isValid || isSubmitting}>Submit</button>
+        <button
+          className="reviews__submit form__submit button"
+          type="submit"
+          disabled={!isValid || isSubmitting}
+        >
+          Submit
+        </button>
       </div>
     </form>
   );

@@ -49,9 +49,9 @@ const renderHeader = (state: Partial<State>) => {
 describe('Header', () => {
   it('гость видит ссылку Sign in', () => {
     renderHeader({
-      user: { authorizationStatus: false, userEmail: null },
+      user: { authorizationStatus: false, userEmail: null, isAuthChecked: true },
       offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: null },
-      offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false },
+      offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
     });
 
     expect(screen.getByText(/Sign in/i)).toBeInTheDocument();
@@ -59,14 +59,14 @@ describe('Header', () => {
 
   it('авторизованный видит email, счётчик и Sign out', () => {
     renderHeader({
-      user: { authorizationStatus: true, userEmail: 'test@test.ru' },
+      user: { authorizationStatus: true, userEmail: 'test@test.ru', isAuthChecked: true },
       offers: {
         city: 'Paris',
         offers: [mockOffer, { ...mockOffer, id: '2', isFavorite: false }],
         isOffersDataLoading: false,
         error: null,
       },
-      offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false },
+      offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
     });
 
     expect(screen.getByText('test@test.ru')).toBeInTheDocument();
@@ -76,9 +76,9 @@ describe('Header', () => {
 
   it('показывает баннер ошибки, если error не null', () => {
     renderHeader({
-      user: { authorizationStatus: false, userEmail: null },
+      user: { authorizationStatus: false, userEmail: null, isAuthChecked: true },
       offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: 'Сервер недоступен' },
-      offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false },
+      offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
     });
 
     expect(screen.getByText('Сервер недоступен')).toBeInTheDocument();

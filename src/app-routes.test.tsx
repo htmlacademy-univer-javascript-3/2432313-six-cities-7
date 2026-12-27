@@ -9,9 +9,9 @@ import { State } from './store/root-reducer';
 
 const createMockStore = (authorizationStatus = false) => {
   const preloadedState: Partial<State> = {
-    user: { authorizationStatus, userEmail: null },
+    user: { authorizationStatus, userEmail: null, isAuthChecked: true },
     offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: null },
-    offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false },
+    offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
   };
 
   return configureStore({
