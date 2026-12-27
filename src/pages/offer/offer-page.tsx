@@ -1,183 +1,185 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams, useNavigate, Navigate, } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { AppRoute } from '../../routes';
 import ReviewForm from '../../components/review-form/review-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
-import { reviews } from '../../mocks/reviews';
 import Map from '../../components/map/map';
-import { nearPlaces } from '../../mocks/near-places';
 import OffersList from '../../components/offers-list/offers-list';
+import Spinner from '../../components/spinner/spinner';
+import Header from '../../components/header/header';
+import { fetchOfferDataAction, toggleFavoriteAction } from '../../store/thunks';
+import { State } from '../../store/root-reducer';
+import { AppDispatch } from '../../store';
+import { setAuthorizationStatus } from '../../store/slices/user-slice';
 
 function OfferPage(): JSX.Element {
   const { id } = useParams();
-  void id;
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+
+  const offer = useSelector((state: State) => state.offerData.offer);
+  const nearbyOffers = useSelector((state: State) => state.offerData.nearbyOffers);
+  const reviews = useSelector((state: State) => state.offerData.reviews);
+  const isOfferDataLoading = useSelector((state: State) => state.offerData.isOfferDataLoading);
+  const isOfferNotFound = useSelector((state: State) => state.offerData.isOfferNotFound);
+  const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
+
+  const handleFavoriteClick = () => {
+    const token = localStorage.getItem('six-cities-token');
+    if (!isAuthorized || !token) {
+      dispatch(setAuthorizationStatus(false));
+      localStorage.removeItem('six-cities-token');
+      navigate(AppRoute.Login);
+      return;
+    }
+    if (offer) {
+      dispatch(toggleFavoriteAction(offer.id, offer.isFavorite));
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchOfferDataAction(id));
+    }
+  }, [id, dispatch]);
+
+  const mapOffers = useMemo(
+    () => (offer ? [...nearbyOffers, offer] : nearbyOffers),
+    [nearbyOffers, offer]
+  );
+
+  if (isOfferDataLoading) {
+    return <Spinner />;
+  }
+
+  if (isOfferNotFound) {
+    return <Navigate to={AppRoute.NotFound} replace />;
+  }
+
+  if (!offer) {
+    return <Spinner />;
+  }
+
+  const typeLabel = offer.type[0].toUpperCase() + offer.type.slice(1);
+  const bedroomsLabel = `${offer.bedrooms} ${offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}`;
+  const adultsLabel = `Max ${offer.maxAdults} ${offer.maxAdults === 1 ? 'adult' : 'adults'}`;
+  const ratingStarsWidth = `${Math.floor((Math.round(offer.rating) / 5) * 147) + 0.5}px`;
 
   return (
     <div className="page">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={AppRoute.Main}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41"/>
-              </Link>
-            </div>
-            <nav className="header__nav">
-              <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
-                    <div className="header__avatar-wrapper user__avatar-wrapper">
-                    </div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">3</span>
-                  </Link>
-                </li>
-                <li className="header__nav-item">
-                  <Link className="header__nav-link" to={AppRoute.Login}>
-                    <span className="header__signout">Sign out</span>
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="page__main page__main--offer">
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              <div className="offer__image-wrapper">
-                <img className="offer__image" src="img/room.jpg" alt="Photo studio"/>
-              </div>
-              <div className="offer__image-wrapper">
-                <img className="offer__image" src="img/apartment-01.jpg" alt="Photo studio"/>
-              </div>
-              <div className="offer__image-wrapper">
-                <img className="offer__image" src="img/apartment-02.jpg" alt="Photo studio"/>
-              </div>
-              <div className="offer__image-wrapper">
-                <img className="offer__image" src="img/apartment-03.jpg" alt="Photo studio"/>
-              </div>
-              <div className="offer__image-wrapper">
-                <img className="offer__image" src="img/studio-01.jpg" alt="Photo studio"/>
-              </div>
-              <div className="offer__image-wrapper">
-                <img className="offer__image" src="img/apartment-01.jpg" alt="Photo studio"/>
-              </div>
+              {offer.images.slice(0, 6).map((image) => (
+                <div className="offer__image-wrapper" key={image}>
+                  <img className="offer__image" src={image} alt="Photo studio" />
+                </div>
+              ))}
             </div>
           </div>
+
           <div className="offer__container container">
             <div className="offer__wrapper">
-              <div className="offer__mark">
-                <span>Premium</span>
-              </div>
+              {offer.isPremium && (
+                <div className="offer__mark">
+                  <span>Premium</span>
+                </div>
+              )}
+
               <div className="offer__name-wrapper">
-                <h1 className="offer__name">
-                  Beautiful &amp; luxurious studio at great location
-                </h1>
-                <button className="offer__bookmark-button button" type="button">
+                <h1 className="offer__name">{offer.title}</h1>
+                <button
+                  className={`offer__bookmark-button button ${offer.isFavorite ? 'offer__bookmark-button--active' : ''}`}
+                  type="button"
+                  onClick={handleFavoriteClick}
+                >
                   <svg className="offer__bookmark-icon" width="31" height="33">
                     <use xlinkHref="#icon-bookmark"></use>
                   </svg>
-                  <span className="visually-hidden">To bookmarks</span>
+                  <span className="visually-hidden">
+                    {offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}
+                  </span>
                 </button>
               </div>
+
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{width: '80%'}}></span>
+                  <span style={{ width: ratingStarsWidth }}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
-                <span className="offer__rating-value rating__value">4.8</span>
+                <span className="offer__rating-value rating__value">{offer.rating}</span>
               </div>
+
               <ul className="offer__features">
-                <li className="offer__feature offer__feature--entire">
-                  Apartment
-                </li>
-                <li className="offer__feature offer__feature--bedrooms">
-                  3 Bedrooms
-                </li>
-                <li className="offer__feature offer__feature--adults">
-                  Max 4 adults
-                </li>
+                <li className="offer__feature offer__feature--entire">{typeLabel}</li>
+                <li className="offer__feature offer__feature--bedrooms">{bedroomsLabel}</li>
+                <li className="offer__feature offer__feature--adults">{adultsLabel}</li>
               </ul>
+
               <div className="offer__price">
-                <b className="offer__price-value">&euro;120</b>
+                <b className="offer__price-value">&euro;{offer.price}</b>
                 <span className="offer__price-text">&nbsp;night</span>
               </div>
+
               <div className="offer__inside">
                 <h2 className="offer__inside-title">What&apos;s inside</h2>
                 <ul className="offer__inside-list">
-                  <li className="offer__inside-item">
-                    Wi-Fi
-                  </li>
-                  <li className="offer__inside-item">
-                    Washing machine
-                  </li>
-                  <li className="offer__inside-item">
-                    Towels
-                  </li>
-                  <li className="offer__inside-item">
-                    Heating
-                  </li>
-                  <li className="offer__inside-item">
-                    Coffee machine
-                  </li>
-                  <li className="offer__inside-item">
-                    Baby seat
-                  </li>
-                  <li className="offer__inside-item">
-                    Kitchen
-                  </li>
-                  <li className="offer__inside-item">
-                    Dishwasher
-                  </li>
-                  <li className="offer__inside-item">
-                    Cabel TV
-                  </li>
-                  <li className="offer__inside-item">
-                    Fridge
-                  </li>
+                  {offer.goods.map((good) => (
+                    <li className="offer__inside-item" key={good}>
+                      {good}
+                    </li>
+                  ))}
                 </ul>
               </div>
+
               <div className="offer__host">
                 <h2 className="offer__host-title">Meet the host</h2>
                 <div className="offer__host-user user">
-                  <div className="offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper">
-                    <img className="offer__avatar user__avatar" src="img/avatar-angelina.jpg" width="74" height="74" alt="Host avatar"/>
+                  <div
+                    className={`offer__avatar-wrapper user__avatar-wrapper ${
+                      offer.host.isPro ? 'offer__avatar-wrapper--pro' : ''
+                    }`}
+                  >
+                    <img
+                      className="offer__avatar user__avatar"
+                      src={offer.host.avatarUrl}
+                      width="74"
+                      height="74"
+                      alt="Host avatar"
+                    />
                   </div>
-                  <span className="offer__user-name">
-                    Angelina
-                  </span>
-                  <span className="offer__user-status">
-                    Pro
-                  </span>
+                  <span className="offer__user-name">{offer.host.name}</span>
+                  {offer.host.isPro && <span className="offer__user-status">Pro</span>}
                 </div>
                 <div className="offer__description">
-                  <p className="offer__text">
-                    A quiet cozy and picturesque that hides behind a a river by the unique lightness of Amsterdam. The building is green and from 18th century.
-                  </p>
-                  <p className="offer__text">
-                    An independent House, strategically located between Rembrand Square and National Opera, but where the bustle of the city comes to rest in this alley flowery and colorful.
-                  </p>
+                  <p className="offer__text">{offer.description}</p>
                 </div>
               </div>
+
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
-                <ReviewForm />
+                {isAuthorized && <ReviewForm />}
               </section>
             </div>
           </div>
+
           <section className="offer__map map">
-            <Map offers={nearPlaces} />
+            <Map
+              offers={mapOffers}
+              activeOffer={offer}
+              mapClassName="offer__map"
+            />
           </section>
         </section>
+
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <OffersList
-              offers={nearPlaces}
-              variant="near-places"
-            />
+            <OffersList offers={nearbyOffers} variant="near-places" />
           </section>
         </div>
       </main>

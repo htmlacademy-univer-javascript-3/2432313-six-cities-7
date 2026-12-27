@@ -1,19 +1,40 @@
 import { Offer } from '../../types';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { memo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch } from '../../store';
+import { State } from '../../store/root-reducer';
+import { toggleFavoriteAction } from '../../store/thunks';
+import { AppRoute } from '../../routes';
 
 type PlaceCardProps = {
   offer: Offer;
   variant?: 'cities' | 'near-places';
   onMouseEnter?: (offer: Offer) => void;
   onMouseLeave?: () => void;
+  onFavoriteToggle?: (offerId: string) => void;
 };
 
-export default function PlaceCard({
+function PlaceCard({
   offer,
   variant = 'cities',
   onMouseEnter,
-  onMouseLeave
-}: PlaceCardProps): JSX.Element {
+  onMouseLeave,
+  onFavoriteToggle,
+}: PlaceCardProps) {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
+
+  const handleFavoriteClick = () => {
+    if (!isAuthorized) {
+      navigate(AppRoute.Login);
+      return;
+    }
+    dispatch(toggleFavoriteAction(offer.id, offer.isFavorite));
+    onFavoriteToggle?.(offer.id);
+  };
+
   const {
     id,
     title,
@@ -26,7 +47,9 @@ export default function PlaceCard({
   } = offer;
 
   const cardClass = variant === 'cities' ? 'cities__card' : 'near-places__card';
-  const imageWrapperClass = variant === 'cities' ? 'cities__image-wrapper' : 'near-places__image-wrapper';
+  const imageWrapperClass =
+    variant === 'cities' ? 'cities__image-wrapper' : 'near-places__image-wrapper';
+  const starsWidth = Math.floor((Math.round(rating) / 5) * 73) + 0.5;
 
   return (
     <article
@@ -42,7 +65,13 @@ export default function PlaceCard({
 
       <div className={`${imageWrapperClass} place-card__image-wrapper`}>
         <Link to={`/offer/${id}`}>
-          <img className="place-card__image" src={previewImage} width="260" height="200" alt="Place" />
+          <img
+            className="place-card__image"
+            src={previewImage}
+            width="260"
+            height="200"
+            alt="Place"
+          />
         </Link>
       </div>
 
@@ -53,8 +82,11 @@ export default function PlaceCard({
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
           <button
-            className={`place-card__bookmark-button button ${isFavorite ? 'place-card__bookmark-button--active' : ''}`}
+            className={`place-card__bookmark-button button ${
+              isFavorite ? 'place-card__bookmark-button--active' : ''
+            }`}
             type="button"
+            onClick={handleFavoriteClick}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>
@@ -67,7 +99,7 @@ export default function PlaceCard({
 
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${Math.round(rating) * 20}%` }}></span>
+            <span style={{ width: `${starsWidth}px` }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>
@@ -81,3 +113,6 @@ export default function PlaceCard({
     </article>
   );
 }
+
+const MemoizedPlaceCard = memo(PlaceCard);
+export default MemoizedPlaceCard;
