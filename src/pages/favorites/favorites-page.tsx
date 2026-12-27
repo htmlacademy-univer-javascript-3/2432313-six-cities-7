@@ -4,7 +4,7 @@ import { AppRoute } from '../../routes';
 import PlaceCard from '../../components/place-card/place-card';
 import { useSelector, useDispatch } from 'react-redux';
 import { selectFavoriteOffers } from '../../store/selectors';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { State } from '../../store/root-reducer';
 import { AppDispatch } from '../../store';
 import { fetchFavoriteOffersAction } from '../../store/thunks';
@@ -14,30 +14,46 @@ import Header from '../../components/header/header';
 function FavoritesPage(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
 
-  const favoriteOffers = useSelector(selectFavoriteOffers);
+  const favoriteOffersFromStore = useSelector(selectFavoriteOffers);
   const isOffersDataLoading = useSelector((state: State) => state.offers.isOffersDataLoading);
+
+  const [favoriteOffers, setFavoriteOffers] = useState<Offer[]>([]);
 
   useEffect(() => {
     dispatch(fetchFavoriteOffersAction());
   }, [dispatch]);
 
-  const offersByCity = favoriteOffers.reduce<Record<string, Offer[]>>((acc, offer) => {
-    const cityName = offer.city.name;
-    if (!acc[cityName]) {
-      acc[cityName] = [];
+  useEffect(() => {
+    if (favoriteOffersFromStore.length > 0) {
+      setFavoriteOffers(favoriteOffersFromStore);
     }
-    acc[cityName].push(offer);
-    return acc;
-  }, {});
+  }, [favoriteOffersFromStore]);
+
+  const handleFavoriteToggle = (offerId: string) => {
+    setFavoriteOffers((prev) => prev.filter((offer) => offer.id !== offerId));
+  };
+
+  const offersByCity = useMemo(
+    () => favoriteOffers.reduce<Record<string, Offer[]>>((acc, offer) => {
+      const cityName = offer.city.name;
+      return {
+        ...acc,
+        [cityName]: [...(acc[cityName] ?? []), offer],
+      };
+    }, {}),
+    [favoriteOffers]
+  );
 
   return (
-    <div className="page">
+    <div className={`page ${favoriteOffers.length === 0 ? 'page--favorites-empty' : ''}`}>
       <Header />
 
-      <main className="page__main page__main--favorites">
+      <main className={`page__main page__main--favorites ${favoriteOffers.length === 0 ? 'page__main--favorites-empty' : ''}`}>
         <div className="page__favorites-container container">
-          <section className="favorites">
-            <h1 className="favorites__title">Saved listing</h1>
+          <section className={`favorites ${favoriteOffers.length === 0 ? 'favorites--empty' : ''}`}>
+            {favoriteOffers.length > 0 && (
+              <h1 className="favorites__title">Saved listing</h1>
+            )}
 
             {isOffersDataLoading && <Spinner />}
 
@@ -63,7 +79,12 @@ function FavoritesPage(): JSX.Element {
                     </div>
                     <div className="favorites__places">
                       {cityOffers.map((offer) => (
-                        <PlaceCard key={offer.id} offer={offer} variant="near-places" />
+                        <PlaceCard
+                          key={offer.id}
+                          offer={offer}
+                          variant="near-places"
+                          onFavoriteToggle={handleFavoriteToggle}
+                        />
                       ))}
                     </div>
                   </li>
@@ -73,6 +94,7 @@ function FavoritesPage(): JSX.Element {
           </section>
         </div>
       </main>
+
       <footer className="footer container">
         <Link className="footer__logo-link" to={AppRoute.Main}>
           <img className="footer__logo" src="img/logo.svg" alt="6 cities logo" width="64" height="33"/>

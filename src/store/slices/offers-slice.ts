@@ -31,8 +31,14 @@ const offersSlice = createSlice({
     setError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload;
     },
+    updateOffer: (state, action: PayloadAction<Offer>) => {
+      const index = state.offers.findIndex((offer) => offer.id === action.payload.id);
+      if (index !== -1) {
+        state.offers[index] = action.payload;
+      }
+    },
   },
 });
 
-export const { changeCity, loadOffers, setOffersDataLoadingStatus, setError } = offersSlice.actions;
+export const { changeCity, loadOffers, setOffersDataLoadingStatus, setError, updateOffer } = offersSlice.actions;
 export default offersSlice.reducer;

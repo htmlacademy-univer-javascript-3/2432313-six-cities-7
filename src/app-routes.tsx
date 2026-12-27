@@ -21,6 +21,7 @@ export default function AppRoutes(): JSX.Element {
         }
       />
       <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage />} />
+      <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

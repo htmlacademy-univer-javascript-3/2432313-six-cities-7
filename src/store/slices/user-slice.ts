@@ -3,11 +3,13 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 type UserState = {
   authorizationStatus: boolean;
   userEmail: string | null;
+  isAuthChecked: boolean;
 };
 
 const initialState: UserState = {
   authorizationStatus: false,
   userEmail: null,
+  isAuthChecked: false,
 };
 
 const userSlice = createSlice({
@@ -20,8 +22,11 @@ const userSlice = createSlice({
     setUserEmail: (state, action: PayloadAction<string | null>) => {
       state.userEmail = action.payload;
     },
+    setAuthChecked: (state, action: PayloadAction<boolean>) => {
+      state.isAuthChecked = action.payload;
+    },
   },
 });
 
-export const { setAuthorizationStatus, setUserEmail } = userSlice.actions;
+export const { setAuthorizationStatus, setUserEmail, setAuthChecked } = userSlice.actions;
 export default userSlice.reducer;

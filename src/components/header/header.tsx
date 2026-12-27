@@ -17,7 +17,7 @@ export default function Header(): JSX.Element {
   const handleLogout = (evt: React.MouseEvent) => {
     evt.preventDefault();
     dispatch(logoutAction());
-    navigate(AppRoute.Main);
+    navigate(AppRoute.Login);
   };
 
   return (

@@ -1,9 +1,9 @@
 import { AppDispatch, RootState } from './index';
 import { ThunkExtraArgument } from '../types';
 import { LoginData, AuthInfo, Offer, Review } from '../types';
-import { loadOffers, setError, setOffersDataLoadingStatus } from './slices/offers-slice';
-import { setAuthorizationStatus, setUserEmail } from './slices/user-slice';
-import { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus } from './slices/offer-data-slice';
+import { loadOffers, setError, setOffersDataLoadingStatus, updateOffer } from './slices/offers-slice';
+import { setAuthChecked, setAuthorizationStatus, setUserEmail } from './slices/user-slice';
+import { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus, setOfferNotFound } from './slices/offer-data-slice';
 
 export const fetchOffersAction = () => async (
   dispatch: AppDispatch,
@@ -14,7 +14,9 @@ export const fetchOffersAction = () => async (
   dispatch(setError(null));
   try {
     const { data } = await api.get<Offer[]>('/offers');
-    dispatch(loadOffers(data));
+    if (window.location.pathname !== '/favorites') {
+      dispatch(loadOffers(data));
+    }
   } catch (error) {
     dispatch(setError('Сервер недоступен. Попробуйте позже.'));
   } finally {
@@ -46,6 +48,7 @@ export const fetchOfferDataAction = (offerId: string) => async (
 ) => {
   dispatch(setOfferDataLoadingStatus(true));
   dispatch(setError(null));
+  dispatch(setOfferNotFound(false));
   try {
     const [offerResponse, nearbyResponse, reviewsResponse] = await Promise.all([
       api.get<Offer>(`/offers/${offerId}`),
@@ -56,11 +59,10 @@ export const fetchOfferDataAction = (offerId: string) => async (
     dispatch(loadOffer(offerResponse.data));
     dispatch(loadNearbyOffers(nearbyResponse.data.slice(0, 3)));
     const sortedReviews = [...reviewsResponse.data]
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .slice(0, 10);
-
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     dispatch(loadReviews(sortedReviews));
   } catch (error) {
+    dispatch(setOfferNotFound(true));
     dispatch(setError('Не удалось загрузить данные предложения.'));
   } finally {
     dispatch(setOfferDataLoadingStatus(false));
@@ -84,10 +86,26 @@ export const submitReviewAction = (offerId: string, reviewData: { comment: strin
   }
 };
 
-export const checkAuthAction = () => (dispatch: AppDispatch) => {
+export const checkAuthAction = () => async (
+  dispatch: AppDispatch,
+  _getState: () => RootState,
+  { api }: ThunkExtraArgument
+) => {
+  dispatch(setAuthChecked(false));
   const token = localStorage.getItem('six-cities-token');
-  if (token) {
+  if (!token) {
+    dispatch(setAuthChecked(true));
+    return;
+  }
+  try {
+    const { data } = await api.get<AuthInfo>('/login');
     dispatch(setAuthorizationStatus(true));
+    dispatch(setUserEmail(data.email));
+  } catch (error) {
+    dispatch(setAuthorizationStatus(false));
+    localStorage.removeItem('six-cities-token');
+  } finally {
+    dispatch(setAuthChecked(true));
   }
 };
 
@@ -99,23 +117,24 @@ export const toggleFavoriteAction = (offerId: string, isFavorite: boolean) => as
   dispatch(setError(null));
   try {
     if (isFavorite) {
-      await api.delete(`/favorite/${offerId}/1`);
+      await api.post(`/favorite/${offerId}/0`);
     } else {
       await api.post(`/favorite/${offerId}/1`);
     }
 
     const offers = getState().offers.offers;
-    const updatedOffers = offers.map((offer) =>
-      offer.id === offerId ? { ...offer, isFavorite: !isFavorite } : offer
-    );
+    const currentOffer = offers.find((offer) => offer.id === offerId);
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    dispatch(loadOffers(updatedOffers));
-
-    const currentOffer = getState().offerData.offer;
-    if (currentOffer && currentOffer.id === offerId) {
-      dispatch(loadOffer({ ...currentOffer, isFavorite: !isFavorite }));
+    if (currentOffer) {
+      const updatedOffer = { ...currentOffer, isFavorite: !isFavorite };
+      dispatch(updateOffer(updatedOffer));
     }
 
+    const offerData = getState().offerData.offer;
+    if (offerData && offerData.id === offerId) {
+      dispatch(loadOffer({ ...offerData, isFavorite: !isFavorite }));
+    }
   } catch (error) {
     dispatch(setError('Не удалось изменить избранное.'));
   }
@@ -129,10 +148,9 @@ export const fetchFavoriteOffersAction = () => async (
   dispatch(setOffersDataLoadingStatus(true));
   try {
     const { data } = await api.get<Offer[]>('/favorite');
-
     dispatch(loadOffers(data));
   } catch (error) {
-    void error;
+    dispatch(setError('Не удалось загрузить избранное.'));
   } finally {
     dispatch(setOffersDataLoadingStatus(false));
   }

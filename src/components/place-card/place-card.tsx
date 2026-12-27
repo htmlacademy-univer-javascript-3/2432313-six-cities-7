@@ -12,19 +12,27 @@ type PlaceCardProps = {
   variant?: 'cities' | 'near-places';
   onMouseEnter?: (offer: Offer) => void;
   onMouseLeave?: () => void;
+  onFavoriteToggle?: (offerId: string) => void;
 };
 
-function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCardProps) {
+function PlaceCard({
+  offer,
+  variant = 'cities',
+  onMouseEnter,
+  onMouseLeave,
+  onFavoriteToggle,
+}: PlaceCardProps) {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
 
   const handleFavoriteClick = () => {
     if (!isAuthorized) {
-      navigate(AppRoute.Login); // Если гость - на страницу логина
+      navigate(AppRoute.Login);
       return;
     }
     dispatch(toggleFavoriteAction(offer.id, offer.isFavorite));
+    onFavoriteToggle?.(offer.id);
   };
 
   const {
@@ -39,7 +47,9 @@ function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCa
   } = offer;
 
   const cardClass = variant === 'cities' ? 'cities__card' : 'near-places__card';
-  const imageWrapperClass = variant === 'cities' ? 'cities__image-wrapper' : 'near-places__image-wrapper';
+  const imageWrapperClass =
+    variant === 'cities' ? 'cities__image-wrapper' : 'near-places__image-wrapper';
+  const starsWidth = Math.floor((Math.round(rating) / 5) * 73) + 0.5;
 
   return (
     <article
@@ -55,7 +65,13 @@ function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCa
 
       <div className={`${imageWrapperClass} place-card__image-wrapper`}>
         <Link to={`/offer/${id}`}>
-          <img className="place-card__image" src={previewImage} width="260" height="200" alt="Place" />
+          <img
+            className="place-card__image"
+            src={previewImage}
+            width="260"
+            height="200"
+            alt="Place"
+          />
         </Link>
       </div>
 
@@ -66,8 +82,11 @@ function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCa
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
           <button
-            className={`place-card__bookmark-button button ${isFavorite ? 'place-card__bookmark-button--active' : ''}`}
-            type="button" onClick={handleFavoriteClick}
+            className={`place-card__bookmark-button button ${
+              isFavorite ? 'place-card__bookmark-button--active' : ''
+            }`}
+            type="button"
+            onClick={handleFavoriteClick}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>
@@ -80,7 +99,7 @@ function PlaceCard({offer,variant = 'cities',onMouseEnter,onMouseLeave}: PlaceCa
 
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${Math.round(rating) * 20}%` }}></span>
+            <span style={{ width: `${starsWidth}px` }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>
