@@ -12,7 +12,7 @@ const createStore = () =>
     reducer: rootReducer,
     preloadedState: {
       user: { authorizationStatus: true, userEmail: 'test@test.ru', isAuthChecked: true },
-      offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: null },
+      offers: { city: 'Paris', offers: [], favoriteOffers: [], isOffersDataLoading: false, error: null },
       offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
     } as Partial<State>,
   });

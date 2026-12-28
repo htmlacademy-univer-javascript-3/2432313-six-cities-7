@@ -50,7 +50,7 @@ describe('Header', () => {
   it('гость видит ссылку Sign in', () => {
     renderHeader({
       user: { authorizationStatus: false, userEmail: null, isAuthChecked: true },
-      offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: null },
+      offers: { city: 'Paris', offers: [], favoriteOffers: [], isOffersDataLoading: false, error: null },
       offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
     });
 
@@ -63,6 +63,7 @@ describe('Header', () => {
       offers: {
         city: 'Paris',
         offers: [mockOffer, { ...mockOffer, id: '2', isFavorite: false }],
+        favoriteOffers: [mockOffer],
         isOffersDataLoading: false,
         error: null,
       },
@@ -77,7 +78,7 @@ describe('Header', () => {
   it('показывает баннер ошибки, если error не null', () => {
     renderHeader({
       user: { authorizationStatus: false, userEmail: null, isAuthChecked: true },
-      offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: 'Сервер недоступен' },
+      offers: { city: 'Paris', offers: [], favoriteOffers: [], isOffersDataLoading: false, error: 'Сервер недоступен' },
       offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
     });
 

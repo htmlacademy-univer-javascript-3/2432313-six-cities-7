@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom';
 import PlaceCard from './place-card';
 import { rootReducer, State } from '../../store/root-reducer';
 import { Offer } from '../../types';
@@ -31,7 +31,7 @@ const createStore = (auth: boolean) =>
     reducer: rootReducer,
     preloadedState: {
       user: { authorizationStatus: auth, userEmail: auth ? 'test@test.ru' : null, isAuthChecked: true },
-      offers: { city: 'Paris', offers: [], isOffersDataLoading: false, error: null },
+      offers: { city: 'Paris', offers: [], favoriteOffers: [], isOffersDataLoading: false, error: null },
       offerData: { offer: null, nearbyOffers: [], reviews: [], isOfferDataLoading: false, isOfferNotFound: false },
     } as Partial<State>,
   });
@@ -55,5 +55,23 @@ describe('PlaceCard — взаимодействие', () => {
     fireEvent.click(bookmarkBtn);
 
     expect(screen.getByText('Login Page')).toBeInTheDocument();
+  });
+  it('должен корректно отрисовывать данные оффера', () => {
+    const store = createStore(false);
+
+    render(
+      <Provider store={store}>
+        <BrowserRouter>
+          <PlaceCard offer={mockOffer} />
+        </BrowserRouter>
+      </Provider>
+    );
+
+    expect(screen.getByText(/Beautiful & luxurious apartment/i)).toBeInTheDocument();
+    expect(screen.getByText(/€120/)).toBeInTheDocument();
+    expect(screen.getByText(/Premium/i)).toBeInTheDocument();
+
+    const typeElement = screen.getByText('Apartment', { selector: '.place-card__type' });
+    expect(typeElement).toBeInTheDocument();
   });
 });
