@@ -1,9 +1,21 @@
 import { AppDispatch, RootState } from './index';
 import { ThunkExtraArgument } from '../types';
 import { LoginData, AuthInfo, Offer, Review } from '../types';
-import { loadOffers, setError, setOffersDataLoadingStatus, updateOffer } from './slices/offers-slice';
+import {
+  loadOffers,
+  loadFavoriteOffers,
+  setError,
+  setOffersDataLoadingStatus,
+  updateOffer,
+} from './slices/offers-slice';
 import { setAuthChecked, setAuthorizationStatus, setUserEmail } from './slices/user-slice';
-import { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus, setOfferNotFound } from './slices/offer-data-slice';
+import {
+  loadOffer,
+  loadNearbyOffers,
+  loadReviews,
+  setOfferDataLoadingStatus,
+  setOfferNotFound,
+} from './slices/offer-data-slice';
 
 export const fetchOffersAction = () => async (
   dispatch: AppDispatch,
@@ -14,9 +26,7 @@ export const fetchOffersAction = () => async (
   dispatch(setError(null));
   try {
     const { data } = await api.get<Offer[]>('/offers');
-    if (window.location.pathname !== '/favorites') {
-      dispatch(loadOffers(data));
-    }
+    dispatch(loadOffers(data));
   } catch (error) {
     dispatch(setError('Сервер недоступен. Попробуйте позже.'));
   } finally {
@@ -53,13 +63,15 @@ export const fetchOfferDataAction = (offerId: string) => async (
     const [offerResponse, nearbyResponse, reviewsResponse] = await Promise.all([
       api.get<Offer>(`/offers/${offerId}`),
       api.get<Offer[]>(`/offers/${offerId}/nearby`),
-      api.get<Review[]>(`/comments/${offerId}`)
+      api.get<Review[]>(`/comments/${offerId}`),
     ]);
 
     dispatch(loadOffer(offerResponse.data));
     dispatch(loadNearbyOffers(nearbyResponse.data.slice(0, 3)));
-    const sortedReviews = [...reviewsResponse.data]
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    const sortedReviews = [...reviewsResponse.data].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
     dispatch(loadReviews(sortedReviews));
   } catch (error) {
     dispatch(setOfferNotFound(true));
@@ -69,7 +81,10 @@ export const fetchOfferDataAction = (offerId: string) => async (
   }
 };
 
-export const submitReviewAction = (offerId: string, reviewData: { comment: string; rating: number }) => async (
+export const submitReviewAction = (
+  offerId: string,
+  reviewData: { comment: string; rating: number }
+) => async (
   dispatch: AppDispatch,
   getState: () => RootState,
   { api }: ThunkExtraArgument
@@ -123,12 +138,22 @@ export const toggleFavoriteAction = (offerId: string, isFavorite: boolean) => as
     }
 
     const offers = getState().offers.offers;
-    const currentOffer = offers.find((offer) => offer.id === offerId);
+    const favoriteOffers = getState().offers.favoriteOffers;
+    const currentOffer = favoriteOffers.find((offer) => offer.id === offerId)
+      ?? offers.find((offer) => offer.id === offerId);
+
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     if (currentOffer) {
       const updatedOffer = { ...currentOffer, isFavorite: !isFavorite };
       dispatch(updateOffer(updatedOffer));
+    }
+
+    if (currentOffer) {
+      const updatedFavorites = isFavorite
+        ? favoriteOffers.filter((offer) => offer.id !== offerId)
+        : [...favoriteOffers, { ...currentOffer, isFavorite: true }];
+      dispatch(loadFavoriteOffers(updatedFavorites));
     }
 
     const offerData = getState().offerData.offer;
@@ -148,7 +173,7 @@ export const fetchFavoriteOffersAction = () => async (
   dispatch(setOffersDataLoadingStatus(true));
   try {
     const { data } = await api.get<Offer[]>('/favorite');
-    dispatch(loadOffers(data));
+    dispatch(loadFavoriteOffers(data));
   } catch (error) {
     dispatch(setError('Не удалось загрузить избранное.'));
   } finally {

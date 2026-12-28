@@ -10,8 +10,8 @@ export default function Header(): JSX.Element {
   const navigate = useNavigate();
   const isAuthorized = useSelector((state: State) => state.user.authorizationStatus);
   const userEmail = useSelector((state: State) => state.user.userEmail);
-  const offers = useSelector((state: State) => state.offers.offers);
-  const favoriteCount = offers.filter((offer) => offer.isFavorite).length;
+  const favoriteOffers = useSelector((state: State) => state.offers.favoriteOffers);
+  const favoriteCount = favoriteOffers.length;
   const error = useSelector((state: State) => state.offers.error);
 
   const handleLogout = (evt: React.MouseEvent) => {
@@ -41,7 +41,7 @@ export default function Header(): JSX.Element {
               <Link className="header__logo-link" to={AppRoute.Main}>
                 <img
                   className="header__logo"
-                  src="img/logo.svg"
+                  src="/img/logo.svg"
                   alt="6 cities logo"
                   width="81"
                   height="41"

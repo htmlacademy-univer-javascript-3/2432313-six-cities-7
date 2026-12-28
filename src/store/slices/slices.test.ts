@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import offersReducer, { changeCity, loadOffers, setOffersDataLoadingStatus, setError, updateOffer } from './offers-slice';
+import offersReducer, { changeCity, loadOffers, setOffersDataLoadingStatus, setError, updateOffer, loadFavoriteOffers } from './offers-slice';
 import userReducer, { setAuthorizationStatus, setUserEmail, setAuthChecked } from './user-slice';
 import offerDataReducer, { loadOffer, loadNearbyOffers, loadReviews, setOfferDataLoadingStatus, setOfferNotFound } from './offer-data-slice';
 import { Offer, Review } from '../../types';
@@ -35,6 +35,7 @@ describe('offersSlice', () => {
   const initialState = {
     city: 'Paris',
     offers: [],
+    favoriteOffers: [],
     isOffersDataLoading: false,
     error: null,
   };
@@ -70,6 +71,11 @@ describe('offersSlice', () => {
     const updated = { ...mockOffer, isFavorite: true };
     const result = offersReducer(stateWithOffer, updateOffer(updated));
     expect(result.offers[0]).toEqual(updated);
+  });
+
+  it('должен загрузить избранные при вызове loadFavoriteOffers', () => {
+    const result = offersReducer(initialState, loadFavoriteOffers([mockOffer]));
+    expect(result.favoriteOffers).toEqual([mockOffer]);
   });
 });
 

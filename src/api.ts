@@ -1,6 +1,6 @@
 import axios, { AxiosError } from 'axios';
 
-const BACKEND_URL = 'https://16.design.htmlacademy.pro/six-cities';
+const BACKEND_URL = 'https://14.design.htmlacademy.pro/six-cities';
 const REQUEST_TIMEOUT = 5000;
 const TOKEN_KEY_NAME = 'six-cities-token';
 

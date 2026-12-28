@@ -4,6 +4,7 @@ import { Offer } from '../../types';
 type OffersState = {
   city: string;
   offers: Offer[];
+  favoriteOffers: Offer[];
   isOffersDataLoading: boolean;
   error: string | null;
 };
@@ -11,6 +12,7 @@ type OffersState = {
 const initialState: OffersState = {
   city: 'Paris',
   offers: [],
+  favoriteOffers: [],
   isOffersDataLoading: false,
   error: null,
 };
@@ -37,8 +39,11 @@ const offersSlice = createSlice({
         state.offers[index] = action.payload;
       }
     },
+    loadFavoriteOffers: (state, action: PayloadAction<Offer[]>) => {
+      state.favoriteOffers = action.payload;
+    },
   },
 });
 
-export const { changeCity, loadOffers, setOffersDataLoadingStatus, setError, updateOffer } = offersSlice.actions;
+export const { changeCity, loadOffers, setOffersDataLoadingStatus, setError, updateOffer, loadFavoriteOffers } = offersSlice.actions;
 export default offersSlice.reducer;
